@@ -1,0 +1,17 @@
+services:
+  predictiveguard:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      PREDICTIVEGUARD_DATABASE_URL: sqlite:////app/data/predictiveguard.db
+    volumes:
+      - predictiveguard-data:/app/data
+      - predictiveguard-models:/app/models
+    restart: unless-stopped
+
+volumes:
+  predictiveguard-data:
+  predictiveguard-models:

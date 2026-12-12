@@ -1,0 +1,16 @@
+numpy>=2.3
+pandas>=2.3
+scipy>=1.16
+scikit-learn>=1.7
+imbalanced-learn>=0.14
+xgboost>=3.0
+joblib>=1.5
+matplotlib>=3.10
+fastapi>=0.115
+uvicorn>=0.35
+pydantic>=2.11
+sqlalchemy>=2.0.40
+python-multipart
+openpyxl>=3.1.5
+pytest
+httpx
