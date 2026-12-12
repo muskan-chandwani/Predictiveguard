@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1220">
+  <title>PredictiveGuard | Maintenance Intelligence</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PredictiveGuard home">
+        <span class="brand-mark">PG</span>
+        <span><strong>PredictiveGuard</strong><small>Maintenance intelligence</small></span>
+      </a>
+      <div class="header-actions">
+        <span id="workspace-label" class="workspace-label">No workspace</span>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle theme">☼</button>
+        <button id="signout-button" class="button button-quiet hidden" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth-layout">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> Predictive operations platform</div>
+          <h1>Turn machine signals<br><span>into uptime.</span></h1>
+          <p>Train a dedicated failure-risk model for your factory. Keep your data, model and maintenance history isolated in your own workspace.</p>
+          <div class="hero-points">
+            <span>✓ Workspace-isolated models</span>
+            <span>✓ Six model and imbalance combinations</span>
+            <span>✓ Feedback-led monitoring</span>
+          </div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-auth-mode="login" type="button">Sign in</button>
+            <button class="auth-tab" data-auth-mode="register" type="button">Create workspace</button>
+          </div>
+          <form id="auth-form">
+            <label for="workspace-name">Workspace name</label>
+            <input id="workspace-name" name="name" autocomplete="organization" placeholder="e.g. Northwind Factory" required minlength="2" maxlength="120">
+            <label for="workspace-password">Password</label>
+            <input id="workspace-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8">
+            <button id="auth-submit" class="button button-primary full-width" type="submit">Sign in securely <span>→</span></button>
+            <p id="auth-message" class="form-message" role="status"></p>
+          </form>
+          <p class="privacy-note">Your workspace is private. Models and prediction history are scoped to your account.</p>
+        </div>
+      </section>
+
+      <section id="dashboard-view" class="hidden">
+        <section class="welcome-banner">
+          <div>
+            <div class="eyebrow light-eyebrow"><span class="status-dot"></span> Workspace intelligence</div>
+            <h1>Production, <span>in focus.</span></h1>
+            <p id="welcome-subtitle">Your model performance and live equipment risk.</p>
+          </div>
+          <div class="banner-mark" aria-hidden="true">⌁</div>
+        </section>
+        <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+          <button class="nav-tab active" data-tab="predict" role="tab" type="button">◉ <span>Predict</span></button>
+          <button class="nav-tab" data-tab="performance" role="tab" type="button">⌁ <span>Performance</span></button>
+          <button class="nav-tab" data-tab="insights" role="tab" type="button">◈ <span>Train & insights</span></button>
+          <button class="nav-tab" data-tab="batch" role="tab" type="button">⇧ <span>Batch upload</span></button>
+          <button class="nav-tab" data-tab="history" role="tab" type="button">◷ <span>History</span></button>
+          <button id="assistant-nav-open" class="nav-tab assistant-nav-open" type="button">✦ <span>AI Chat</span></button>
+        </nav>
+
+        <section id="tab-predict" class="tab-panel active">
+          <div id="no-model-predict" class="empty-state hidden">
+            <div class="empty-icon">⌁</div><h2>Train your model first</h2>
+            <p>Upload your factory's labeled sensor history to create a private predictive model.</p>
+            <button class="button button-primary go-train" type="button">Go to training</button>
+          </div>
+          <div id="prediction-content" class="content-grid">
+            <div class="panel sensor-panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">Machine assessment</div><h2>Sensor Input</h2></div>
+                <div class="sensor-actions">
+                  <button id="sample-button" class="button button-quiet" type="button">Load Sample</button>
+                  <button id="clear-button" class="button button-quiet" type="button">Clear</button>
+                </div>
+              </div>
+              <form id="prediction-form">
+                <div id="sensor-inputs" class="sensor-inputs"></div>
+                <div class="form-footer">
+                  <span class="muted small">Ranges are learned from your uploaded dataset.</span>
+                  <button id="predict-button" class="button button-primary" type="submit">Assess machine <span>→</span></button>
+                </div>
+              </form>
+            </div>
+            <div class="assessment-column">
+              <div class="panel risk-panel">
+                <div class="panel-heading"><div><div class="eyebrow">Live assessment</div><h2>Failure Probability</h2></div><span id="risk-badge" class="risk-badge neutral">Awaiting prediction</span></div>
+                <div class="gauge-wrap">
+                  <div id="risk-gauge" class="gauge" role="meter" aria-label="Failure probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="gauge-inner"><strong id="risk-value">--%</strong><span>Failure Probability</span></div>
+                  </div>
+                  <div class="gauge-scale"><span>0%</span><span>100%</span></div>
+                </div>
+                <p id="risk-summary" class="risk-summary">Make a prediction to see the machine's failure probability.</p>
+                <div id="main-assessment" class="assessment-strip hidden"></div>
+              </div>
+              <div id="what-if-panel" class="panel what-if hidden">
+                <div class="panel-heading"><div><div class="eyebrow">Scenario planning</div><h2>What-if Simulator</h2><p class="muted small">Adjust sliders to see how changing sensor values affects failure risk in real time</p></div></div>
+                <div id="what-if-prediction" class="what-if-prediction" aria-live="polite" aria-busy="true">
+                  <div class="what-if-prediction-heading">
+                    <span id="what-if-indicator" class="what-if-indicator" aria-hidden="true"></span>
+                    <div class="what-if-status">
+                      <span class="muted small">Predicted Status</span>
+                      <strong id="what-if-decision">Preparing simulated prediction…</strong>
+                    </div>
+                    <strong id="what-if-risk" class="what-if-risk">--%</strong>
+                  </div>
+                  <p id="what-if-note" class="muted small">Adjust a sensor input to recalculate this workspace model's prediction.</p>
+                  <div id="what-if-metrics" class="what-if-metrics">
+                    <div class="what-if-metric" id="what-if-risk-metric">
+                      <div class="what-if-metric-heading"><span>Failure Risk</span><strong id="what-if-risk-value">--%</strong></div>
+                      <div class="what-if-track"><span id="what-if-risk-bar" class="what-if-bar" role="progressbar" aria-label="Failure risk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+                    </div>
+                    <div class="what-if-metric" id="what-if-margin-metric">
+                      <div class="what-if-metric-heading"><span>Threshold Safety Margin</span><strong id="what-if-margin-value">--%</strong></div>
+                      <div class="what-if-track"><span id="what-if-margin-bar" class="what-if-bar" role="progressbar" aria-label="Threshold safety margin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+                    </div>
+                    <div class="what-if-metric" id="what-if-exceedance-metric">
+                      <div class="what-if-metric-heading"><span>Threshold Exceedance</span><strong id="what-if-exceedance-value">--%</strong></div>
+                      <div class="what-if-track"><span id="what-if-exceedance-bar" class="what-if-bar" role="progressbar" aria-label="Threshold exceedance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+                    </div>
+                    <div class="what-if-metric" id="what-if-reliability-metric">
+                      <div class="what-if-metric-heading"><span>Model Reliability · ROC-AUC</span><strong id="what-if-reliability-value">--%</strong></div>
+                      <div class="what-if-track"><span id="what-if-reliability-bar" class="what-if-bar" role="progressbar" aria-label="Model validation reliability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+                    </div>
+                  </div>
+                </div>
+                <p class="muted small">Simulation only — it does not add a prediction to your history. Threshold margin is a model-score margin, not a physical safety guarantee.</p>
+              </div>
+              <div id="prediction-details" class="panel prediction-details hidden">
+                <div class="panel-heading"><div><div class="eyebrow">Model prediction</div><h2 id="prediction-title">Assessment details</h2></div><span id="prediction-threshold" class="selected-pill"></span></div>
+                <div class="prediction-result-grid">
+                  <div><span>Decision</span><strong id="prediction-decision">Awaiting assessment</strong></div>
+                  <div><span>Failure probability</span><strong id="prediction-probability">--%</strong></div>
+                  <div><span>Failure-type estimate</span><strong id="prediction-failure-type">—</strong></div>
+                  <div><span>Model confidence · uncalibrated</span><strong id="prediction-confidence">—</strong></div>
+                  <div><span>Decision margin</span><strong id="prediction-margin">—</strong></div>
+                  <div><span>Signal / reliability</span><strong id="prediction-quality">—</strong></div>
+                </div>
+                <p id="prediction-explanation" class="prediction-explanation"></p>
+                <div class="recommendation"><div class="recommendation-icon">✦</div><div><strong>Recommended action</strong><p id="recommendation-text"></p></div></div>
+                <div id="why-risk" class="why-risk hidden"><h3>Key factors behind this score</h3><div id="factor-list"></div></div>
+                <div id="prediction-feedback" class="feedback-control hidden">
+                  <label for="actual-outcome">Record actual outcome</label>
+                  <select id="actual-outcome"><option value="">Select when known</option><option value="false">Did not fail</option><option value="true">Failed</option></select>
+                  <span id="feedback-status" class="muted small"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-performance" class="tab-panel">
+          <div id="no-model-performance" class="empty-state hidden"><div class="empty-icon">▤</div><h2>Train your model first</h2><p>Performance charts use only this workspace's held-out test data.</p><button class="button button-primary go-train" type="button">Go to training</button></div>
+          <div id="performance-content" class="hidden">
+            <div class="stats-grid" id="selected-model-stats"></div>
+            <div class="panel">
+              <div class="panel-heading"><div><div class="eyebrow">Workspace benchmark</div><h2>Model Comparison</h2><p class="muted">All 6 model variants (3 classifiers × 2 imbalance strategies) evaluated on the held-out test set</p></div><span id="selected-model-name" class="selected-pill"></span></div>
+              <div class="table-wrap"><table><thead><tr><th>Model</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th>Precision</th><th>CV Recall</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
+            </div>
+            <div class="chart-grid">
+              <div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">Discrimination</div><h2>ROC Curve</h2></div></div><canvas id="roc-chart"></canvas></div>
+              <div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">Failure detection</div><h2>Precision-Recall Curve</h2></div></div><canvas id="pr-chart"></canvas></div>
+            </div>
+            <div class="panel confusion-panel"><div class="panel-heading"><div><div class="eyebrow">Held-out test data</div><h2>Confusion Matrix (Selected Model)</h2></div></div><div id="confusion-matrix" class="matrix-grid"></div></div>
+            <div class="panel chart-guide">
+              <div class="eyebrow">How to read these graphs</div>
+              <h2>What the test results mean</h2>
+              <p id="chart-interpretation" class="muted">Graph interpretation is calculated from this workspace's held-out results.</p>
+              <div class="chart-legend"><span><i class="legend-dot roc-dot"></i> ROC: ranking failures vs normal machines</span><span><i class="legend-dot pr-dot"></i> Precision-recall: failure alert quality</span><span><i class="legend-dot miss-dot"></i> Confusion matrix: counts at the chosen threshold</span></div>
+            </div>
+            <div class="panel live-panel">
+              <div class="panel-heading"><div><div class="eyebrow">Operator feedback</div><h2>Live performance</h2><p class="muted">Metrics update as actual outcomes are recorded on predictions.</p></div><button id="retrain-button" class="button button-secondary" type="button">↻ Retrain on feedback</button></div>
+              <div id="drift-alert" class="drift-alert hidden"></div>
+              <div id="live-stats" class="stats-grid compact-stats"></div>
+              <canvas id="trend-chart" height="90"></canvas>
+              <p id="live-status-note" class="live-status-note muted small" role="status"></p>
+              <p id="trend-empty" class="chart-empty hidden">Live recall trend appears after actual outcomes are recorded for this model.</p>
+              <p id="retrain-message" class="form-message"></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-insights" class="tab-panel">
+          <div class="panel training-panel">
+            <div class="panel-heading"><div><div class="eyebrow">Workspace model lifecycle</div><h2>Upload data and train</h2><p class="muted">Six model variants are compared using stratified cross-validation and a held-out test set.</p></div></div>
+            <form id="training-form" class="upload-form">
+              <label id="training-drop-zone" class="drop-zone" for="training-file"><span class="upload-icon">⇧</span><strong id="training-file-label">Choose or drop a CSV or Excel dataset</strong><span>CSV or XLSX · sensor columns and a binary failure column · at least 12 rows, 4 per class · max 25 MB</span><input id="training-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+              <div class="target-input"><label for="target-column">Failure / target column <span class="muted">(exact header; leave blank to detect Machine failure, failure, failed, target or label)</span></label><input id="target-column" type="text" placeholder="Machine failure"></div>
+              <div class="form-footer"><span id="training-status" class="form-message"></span><button id="train-button" class="button button-primary" type="submit">Upload data and train <span>→</span></button></div>
+            </form>
+            <div id="training-progress" class="upload-progress hidden" aria-live="polite"><div class="upload-progress-label"><span id="training-progress-label">Preparing upload…</span><strong id="training-progress-percent">0%</strong></div><div class="upload-progress-track"><span id="training-progress-bar"></span></div></div>
+            <div id="training-preview" class="upload-preview hidden" aria-live="polite"><div class="panel-heading"><div><div class="eyebrow">Stored workspace dataset</div><h3 id="training-preview-title"></h3><p id="training-preview-meta" class="muted small"></p></div></div><div class="table-wrap"><table><thead id="training-preview-head"></thead><tbody id="training-preview-body"></tbody></table></div></div>
+          </div>
+          <div id="insights-content" class="hidden">
+            <div class="chart-grid insights-grid">
+              <div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">Explainable model</div><h2>Permutation importance</h2></div></div><canvas id="importance-chart"></canvas></div>
+              <div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">Training dataset</div><h2>Class distribution</h2></div></div><canvas id="distribution-chart"></canvas><div id="class-summary" class="class-summary"></div></div>
+            </div>
+            <div class="panel threshold-panel">
+              <div class="panel-heading"><div><div class="eyebrow">Cost-aware operations</div><h2>Missed-failure vs false-alarm cost</h2><p class="muted">Choose relative cost values to find a threshold from your held-out test predictions.</p></div></div>
+              <div class="cost-controls"><label>Missed failure cost <input id="miss-cost" type="number" min="1" value="10"></label><label>False alarm cost <input id="false-cost" type="number" min="1" value="1"></label><button id="cost-button" class="button button-secondary" type="button">Recommend threshold</button><strong id="cost-result"></strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-batch" class="tab-panel">
+          <div class="panel batch-panel">
+            <div class="panel-heading"><div><div class="eyebrow">Bulk assessment</div><h2>Batch upload</h2><p class="muted">Upload sensor rows matching your trained workspace schema. CSV results are displayed and downloadable.</p></div></div>
+            <label id="batch-drop-zone" class="drop-zone" for="batch-file"><span class="upload-icon">⇧</span><strong id="batch-file-label">Drop a CSV or Excel file here or browse</strong><span>CSV or XLSX · sensor columns must match your training features · max 25 MB</span><input id="batch-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+            <div class="form-footer"><span id="batch-status" class="form-message"></span><button id="batch-button" class="button button-primary" type="button">Predict and download</button></div>
+            <div id="batch-progress" class="upload-progress hidden" aria-live="polite"><div class="upload-progress-label"><span id="batch-progress-label">Uploading file…</span><strong id="batch-progress-percent">0%</strong></div><div class="upload-progress-track"><span id="batch-progress-bar"></span></div></div>
+          </div>
+          <div id="batch-result" class="panel hidden"><div class="panel-heading"><div><h2>Batch results</h2><p id="batch-result-meta" class="muted small"></p></div></div><div class="table-wrap"><table><thead id="batch-head"></thead><tbody id="batch-body"></tbody></table></div><p id="batch-result-note" class="upload-preview-note"></p></div>
+        </section>
+
+        <section id="tab-history" class="tab-panel">
+          <div class="panel history-panel">
+            <div class="panel-heading"><div><div class="eyebrow">Workspace audit trail</div><h2>Prediction history</h2><p class="muted">Record actual outcomes to monitor live recall and retrain your model.</p></div><div class="history-actions"><button id="export-history" class="button button-secondary" type="button">Export CSV</button><button id="clear-history" class="button button-danger" type="button">Clear History</button></div></div>
+            <div id="history-table-wrap" class="table-wrap"><table><thead><tr><th>Time</th><th>Prediction</th><th>Model</th><th>Risk</th><th>Probability</th><th>Actual outcome</th><th>Feedback</th><th>Actions</th></tr></thead><tbody id="history-body"></tbody></table></div>
+            <div id="history-empty" class="empty-inline hidden">No prediction history in this workspace. Run an assessment to create your first entry.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer><span>Built by <strong>Muskan Girish Chandwani.</strong> For educational and decision-support use.</span><span>PredictiveGuard <i>·</i> Private by workspace</span></footer>
+    <div id="assistant-panel" class="assistant-panel hidden" aria-label="Maintenance assistant">
+      <div class="assistant-header"><div><span class="assistant-avatar">✦</span><span><strong>Maintenance assistant</strong><small>Answers from this workspace's model</small></span></div><button id="assistant-close" type="button" aria-label="Close assistant">×</button></div>
+      <div id="assistant-messages" class="assistant-messages" aria-live="polite">
+        <div class="chat-message assistant-message">Hi! I can help explain your performance graphs, model metrics, sensor importance and recent predictions.</div>
+        <div class="suggestion-list"><button type="button" class="chat-suggestion">How do I read the ROC graph?</button><button type="button" class="chat-suggestion">How many failures did the model miss?</button></div>
+      </div>
+      <form id="assistant-form" class="assistant-form"><input id="assistant-input" maxlength="1000" placeholder="Ask about your model…" autocomplete="off" required><button type="submit" aria-label="Send message">↑</button></form>
+      <p class="assistant-disclaimer">Workspace-local answers, not a substitute for maintenance procedures.</p>
+    </div>
+    <button id="assistant-toggle" class="assistant-toggle hidden" type="button" aria-label="Open maintenance assistant"><span>✦</span><span class="assistant-toggle-label">Ask assistant</span></button>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+</body>
+</html>
