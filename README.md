@@ -172,3 +172,7 @@ The image uses Python 3.14 and installs only prebuilt wheels. Data and model art
    Each workspace receives an unguessable UUID, token hashes authenticate requests, artifacts live under that UUID, and database queries include the authenticated workspace ID. IDs from another workspace are not returned.
 5. **What does the retrain promotion rule mean?**  
    The candidate is trained on the original data plus labeled feedback and compared using held-out F1. It replaces the active artifact only when that score is strictly higher; in production this comparison should use a stable, time-aware validation cohort and broader operational gates.
+
+## Live Demo
+
+- **Web App:** [PredictiveGuard Live](https://predictiveguard-1.onrender.com)
