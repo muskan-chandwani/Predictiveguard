@@ -1,1 +1,1 @@
-"""PredictiveGuard tests."""
+"""Project utility scripts."""
